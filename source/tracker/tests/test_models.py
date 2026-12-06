@@ -34,11 +34,10 @@ class ProductValidationTests(TestCase):
 
     def test_cas_latency_out_of_range_rejected(self):
         with self.assertRaises(ValidationError) as ctx:
-            self.full_clean(cas_latency=10)  
+            self.full_clean(cas_latency=10)
         self.assertIn("cas_latency", ctx.exception.message_dict)
 
     def test_capacity_must_divide_between_sticks(self):
-        
         product = Product(ddr_generation="DDR4", capacity_gb=6, modules=4, speed_mhz=3200, cas_latency=16, voltage=Decimal("1.35"))
         with self.assertRaises(ValidationError) as ctx:
             product.clean()
@@ -52,13 +51,12 @@ class ProductValidationTests(TestCase):
     def test_duplicate_variant_rejected_by_unique_constraint(self):
         make_product(brand="Kingston", model="Fury Beast")
         with self.assertRaises(ValidationError) as ctx:
-            self.full_clean(brand="Kingston", model="Fury Beast", cas_latency=30)  
+            self.full_clean(brand="Kingston", model="Fury Beast", cas_latency=30)
         self.assertIn("already in the catalogue", str(ctx.exception))
 
 
 class ProductCalculationTests(TestCase):
     def test_true_latency_ns(self):
-        
         self.assertEqual(make_product(speed_mhz=6000, cas_latency=30).latency_ns, Decimal("10.00"))
         self.assertEqual(make_product(ddr_generation="DDR4", speed_mhz=3200, cas_latency=16, voltage=Decimal("1.35")).latency_ns, Decimal("10.00"))
 
@@ -71,7 +69,6 @@ class ProductCalculationTests(TestCase):
 
 
 class PriceSynchronisationTests(TestCase):
-
     def setUp(self):
         self.product = make_product(price=Decimal("999.00"))
 
@@ -92,15 +89,15 @@ class PriceSynchronisationTests(TestCase):
         self.assertEqual((p.price, p.best_retailer), (Decimal("185.00"), "Cazasouq"))
 
     def test_only_each_retailers_latest_record_counts(self):
-        add_record(self.product, "100.00", retailer="Amazon", days_ago=10)   
-        add_record(self.product, "190.00", retailer="Amazon", days_ago=1)   
+        add_record(self.product, "100.00", retailer="Amazon", days_ago=10)
+        add_record(self.product, "190.00", retailer="Amazon", days_ago=1)
         add_record(self.product, "195.00", retailer="Computia", days_ago=1)
         p = self.reload()
         self.assertEqual((p.price, p.best_retailer), (Decimal("190.00"), "Amazon"))
 
     def test_back_dated_record_does_not_change_current_price(self):
         add_record(self.product, "190.00", retailer="Amazon", days_ago=1)
-        add_record(self.product, "50.00", retailer="Amazon", days_ago=30) 
+        add_record(self.product, "50.00", retailer="Amazon", days_ago=30)
         self.assertEqual(self.reload().price, Decimal("190.00"))
 
     def test_deleting_the_newest_record_recalculates(self):
@@ -132,12 +129,12 @@ class CascadeTests(TestCase):
         WatchlistItem.objects.create(user=user, product=product, target_price=Decimal("120"))
         WatchlistItem.objects.create(user=user, product=other, target_price=Decimal("120"))
 
-        deleted_pk = product.pk  
+        deleted_pk = product.pk
         product.delete()
 
         self.assertEqual(PriceRecord.objects.filter(product_id=deleted_pk).count(), 0)
         self.assertEqual(WatchlistItem.objects.filter(product_id=deleted_pk).count(), 0)
-        # ...but nothing belonging to other products is touched
+
         self.assertEqual(PriceRecord.objects.filter(product=other).count(), 1)
         self.assertEqual(WatchlistItem.objects.filter(product=other).count(), 1)
 

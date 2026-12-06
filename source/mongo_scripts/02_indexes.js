@@ -1,9 +1,8 @@
-
 function heading(text) { print("\n=== " + text + " ==="); }
 
-// ---------------------------------------------------------------------------
+
 heading("A. Indexes in the application database (created by `python manage.py migrate`)");
-// ---------------------------------------------------------------------------
+
 const app = db.getSiblingDB("ram_price_tracker");
 ["products", "price_records", "watchlist"].forEach(function (name) {
   print("\n" + name + "  (" + app.getCollection(name).countDocuments() + " documents)");
@@ -12,9 +11,9 @@ const app = db.getSiblingDB("ram_price_tracker");
   });
 });
 
-// ---------------------------------------------------------------------------
+
 heading("B. The same indexes written as raw MongoDB commands (scratch database)");
-// ---------------------------------------------------------------------------
+
 const demo = db.getSiblingDB("ram_index_demo");
 demo.dropDatabase();
 
@@ -31,7 +30,7 @@ demo.price_records.createIndex({ product_id: 1, recorded_at: -1 }, { name: "pric
 demo.price_records.createIndex({ recorded_at: 1 }, { name: "price_time_idx" });
 
 demo.watchlist.createIndex({ user_id: 1, product_id: 1 }, { name: "watchlist_user_product_uniq", unique: true });
-demo.watchlist.createIndex({ product_id: 1 });   // who watches this product? (also used by cascade deletes)
+demo.watchlist.createIndex({ product_id: 1 });
 
 ["products", "price_records", "watchlist"].forEach(function (name) {
   print("\n" + name);
@@ -40,9 +39,9 @@ demo.watchlist.createIndex({ product_id: 1 });   // who watches this product? (a
   });
 });
 
-// ---------------------------------------------------------------------------
+
 heading("C. Unique indexes enforce data integrity");
-// ---------------------------------------------------------------------------
+
 const kit = { brand: "Corsair", model: "Vengeance DDR5", ddr_generation: "DDR5", capacity_gb: 32, modules: 2, speed_mhz: 6000, cas_latency: 30 };
 demo.products.insertOne(Object.assign({}, kit));
 try { demo.products.insertOne(Object.assign({}, kit)); }

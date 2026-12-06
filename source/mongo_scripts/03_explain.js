@@ -1,4 +1,3 @@
-
 const appDb = db.getSiblingDB("ram_price_tracker");
 
 function planChain(stage) {
@@ -27,10 +26,10 @@ function banner(text) { print("\n" + "=".repeat(78) + "\n" + text + "\n" + "=".r
 
 print("products: " + appDb.products.countDocuments() + " documents, price_records: " + appDb.price_records.countDocuments() + " documents");
 
-// ===========================================================================
+
 banner("QUERY 1 - filter products by DDR generation, capacity and price range, cheapest first");
-// ===========================================================================
-// This is the main product-list query (filters + "Price: low to high").
+
+
 const q1 = () => appDb.products.find({
   ddr_generation: "DDR5", capacity_gb: 32,
   price: { $gte: NumberDecimal("55"), $lte: NumberDecimal("85") }
@@ -46,9 +45,9 @@ printjson(q1_idx);
 print("\n--- full explain('executionStats') output, forced COLLSCAN ---");
 printjson(q1_scan);
 
-// ===========================================================================
+
 banner("QUERY 2 - price history of one product, newest first (product page / chart)");
-// ===========================================================================
+
 const product = appDb.products.findOne({ brand: "G.Skill", model: "Trident Z5 RGB", capacity_gb: 32, speed_mhz: 6000 });
 print("Product: " + product.brand + " " + product.model + "  _id=" + product._id);
 const q2 = () => appDb.price_records.find({ product_id: product._id }).sort({ recorded_at: -1 }).limit(12);

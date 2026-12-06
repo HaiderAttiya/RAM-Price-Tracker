@@ -1,5 +1,3 @@
-
-
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
@@ -13,16 +11,16 @@ from .models import PriceRecord, Product
 LEVEL_GREAT = "great"
 LEVEL_DEAL = "deal"
 LEVEL_NONE = "none"
-LEVEL_UNKNOWN = "unknown"  
+LEVEL_UNKNOWN = "unknown"
 
 
 @dataclass(frozen=True)
 class DealInfo:
     current_price: Decimal
-    baseline_price: Decimal | None  # B
-    record_count: int  # N
-    window_low: Decimal | None 
-    discount_percent: Decimal | None  
+    baseline_price: Decimal | None
+    record_count: int
+    window_low: Decimal | None
+    discount_percent: Decimal | None
     level: str
 
     @property
@@ -40,14 +38,14 @@ def classify(current_price, baseline, record_count, window_low=None):
 
     exact = (baseline - current_price) / baseline * 100
     threshold = Decimal(settings.DEAL_THRESHOLD_PERCENT)
-    
+
     if exact >= threshold * 2:
         level = LEVEL_GREAT
     elif exact >= threshold:
         level = LEVEL_DEAL
     else:
         level = LEVEL_NONE
-    
+
     shown = exact.quantize(Decimal("0.1"), rounding=ROUND_DOWN)
     return DealInfo(current_price, _money(baseline), record_count, window_low, shown, level)
 
@@ -57,7 +55,6 @@ def deal_window_start():
 
 
 def get_deal_infos(products):
-    
     products = list(products)
     if not products:
         return {}
@@ -91,8 +88,6 @@ def find_deals():
 
 
 def best_value_flags(products):
-   
-
     def winners(key, lowest=True):
         values = {p.pk: key(p) for p in products if key(p) is not None}
         if not values:

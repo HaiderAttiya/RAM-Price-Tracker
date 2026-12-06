@@ -20,8 +20,6 @@ D = Decimal
 
 
 class ClassifyFormulaTests(TestCase):
-    
-
     def test_exactly_ten_percent_is_a_deal(self):
         info = classify(D("90.00"), D("100.00"), 5)
         self.assertEqual(info.discount_percent, D("10.0"))
@@ -29,9 +27,9 @@ class ClassifyFormulaTests(TestCase):
         self.assertTrue(info.is_deal)
 
     def test_just_under_threshold_is_not_a_deal(self):
-        info = classify(D("90.01"), D("100.00"), 5)  
+        info = classify(D("90.01"), D("100.00"), 5)
         self.assertEqual(info.level, LEVEL_NONE)
-        self.assertEqual(info.discount_percent, D("9.9"))  
+        self.assertEqual(info.discount_percent, D("9.9"))
 
     def test_twenty_percent_is_a_great_deal(self):
         info = classify(D("80.00"), D("100.00"), 5)
@@ -44,7 +42,7 @@ class ClassifyFormulaTests(TestCase):
         self.assertFalse(info.is_deal)
 
     def test_too_few_records_means_no_verdict(self):
-        info = classify(D("50.00"), D("100.00"), 2)  
+        info = classify(D("50.00"), D("100.00"), 2)
         self.assertEqual(info.level, LEVEL_UNKNOWN)
         self.assertIsNone(info.discount_percent)
 
@@ -67,14 +65,13 @@ class DealQueryTests(TestCase):
         self.assertEqual((product.price, product.best_retailer), (D("80.00"), "Amazon"))
 
         info = get_deal_info(product)
-        
+
         self.assertEqual(info.baseline_price, D("95.00"))
         self.assertEqual(info.record_count, 4)
-        self.assertEqual(info.discount_percent, D("15.7"))  
+        self.assertEqual(info.discount_percent, D("15.7"))
         self.assertEqual(info.level, LEVEL_DEAL)
 
     def test_records_outside_the_window_are_ignored(self):
-       
         product = product_with_history([(200, 200), (200, 150), (200, 120), (100, 30), (100, 20), (100, 10), (100, 0)])
         info = get_deal_info(product)
         self.assertEqual(info.record_count, 4)
@@ -108,7 +105,7 @@ class BestValueTests(TestCase):
         tie = make_product(price=D("200.00"), capacity_gb=32, speed_mhz=6400, cas_latency=32)
         best = best_value_flags([cheap, fast, tie])
         self.assertEqual(best["price"], {cheap.pk})
-        self.assertEqual(best["capacity"], {fast.pk, tie.pk})           
+        self.assertEqual(best["capacity"], {fast.pk, tie.pk})
         self.assertEqual(best["speed"], {fast.pk, tie.pk})
-        self.assertEqual(best["latency"], {fast.pk, tie.pk})            
-        self.assertEqual(best["price_per_gb"], {cheap.pk})              
+        self.assertEqual(best["latency"], {fast.pk, tie.pk})
+        self.assertEqual(best["price_per_gb"], {cheap.pk})

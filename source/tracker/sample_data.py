@@ -1,10 +1,4 @@
-"""
-Catalogue used by ``python manage.py seed_data``.
-
-"""
-
 CATALOGUE = [
-    # ---- DDR5 ------------------------------------------------------------
     ("Corsair", "Vengeance DDR5", "DDR5", 32, 2, 6000, 30, "1.35", 189),
     ("Corsair", "Vengeance RGB", "DDR5", 32, 2, 6400, 32, "1.40", 209),
     ("Corsair", "Vengeance RGB", "DDR5", 64, 2, 6000, 30, "1.40", 379),
@@ -31,7 +25,7 @@ CATALOGUE = [
     ("Lexar", "Ares RGB", "DDR5", 32, 2, 6400, 32, "1.40", 205),
     ("ADATA", "XPG Lancer RGB", "DDR5", 32, 2, 6000, 30, "1.35", 195),
     ("ADATA", "XPG Lancer Blade", "DDR5", 16, 2, 6000, 30, "1.35", 125),
-    # ---- DDR4 ------------------------------------------------------------
+
     ("Corsair", "Vengeance LPX", "DDR4", 16, 2, 3200, 16, "1.35", 62),
     ("Corsair", "Vengeance LPX", "DDR4", 32, 2, 3200, 16, "1.35", 115),
     ("Corsair", "Vengeance RGB Pro", "DDR4", 32, 2, 3600, 18, "1.35", 129),
@@ -51,14 +45,12 @@ CATALOGUE = [
     ("Patriot", "Viper Steel", "DDR4", 16, 2, 3600, 18, "1.35", 63),
     ("Patriot", "Viper Steel", "DDR4", 32, 2, 3600, 18, "1.35", 117),
     ("ADATA", "XPG Spectrix D50 RGB", "DDR4", 32, 2, 3200, 16, "1.35", 119),
-    # ---- DDR3 ------------------------------------------------------------
+
     ("Corsair", "Vengeance", "DDR3", 16, 2, 1600, 9, "1.50", 64),
     ("G.Skill", "Ripjaws X", "DDR3", 8, 2, 1866, 10, "1.50", 41),
     ("Kingston", "HyperX Fury", "DDR3", 8, 2, 1600, 10, "1.50", 36),
     ("Crucial", "Value", "DDR3", 8, 1, 1600, 11, "1.35", 28),
 ]
-
-
 
 
 PROMOTIONS = [
@@ -71,7 +63,6 @@ PROMOTIONS = [
     ("Kingston", "Fury Beast", 32, 3200, 0.16),
     ("ADATA", "XPG Spectrix D50 RGB", 32, 3200, 0.15),
 ]
-
 
 
 WATCHLIST = [

@@ -19,8 +19,6 @@ DATETIME_LOCAL_FORMAT = "%Y-%m-%dT%H:%M"
 
 
 class BootstrapFormMixin:
-    
-
     def _style_widgets(self):
         for field in self.fields.values():
             widget = field.widget
@@ -37,7 +35,6 @@ class BootstrapFormMixin:
         self._style_widgets()
 
     def full_clean(self):
-       
         super().full_clean()
         for name in self._errors or {}:
             if name in self.fields:
@@ -46,9 +43,7 @@ class BootstrapFormMixin:
                     widget.attrs["class"] = f"{widget.attrs.get('class', '')} is-invalid".strip()
 
 
-
 class ProductEditForm(BootstrapFormMixin, forms.ModelForm):
-
     class Meta:
         model = Product
         fields = ["brand", "model", "ddr_generation", "capacity_gb", "modules", "speed_mhz", "cas_latency", "voltage"]
@@ -59,7 +54,6 @@ class ProductEditForm(BootstrapFormMixin, forms.ModelForm):
         }
 
     def clean_brand(self):
-        """Collapse whitespace and reuse the existing spelling of a brand (corsair -> Corsair)."""
         brand = " ".join(self.cleaned_data["brand"].split())
         existing = Product.objects.filter(brand__iexact=brand).values_list("brand", flat=True).first()
         return existing or brand
@@ -69,8 +63,6 @@ class ProductEditForm(BootstrapFormMixin, forms.ModelForm):
 
 
 class ProductCreateForm(ProductEditForm):
-  
-
     class Meta(ProductEditForm.Meta):
         fields = ProductEditForm.Meta.fields + ["price", "best_retailer"]
         labels = {"price": "Starting price", "best_retailer": "Seen at (retailer)"}
@@ -82,7 +74,6 @@ class ProductCreateForm(ProductEditForm):
             "price": "This becomes the first entry in the price history.",
             "best_retailer": "",
         }
-
 
 
 class PriceRecordForm(BootstrapFormMixin, forms.ModelForm):
@@ -110,7 +101,6 @@ class PriceRecordForm(BootstrapFormMixin, forms.ModelForm):
             )
 
 
-
 class WatchlistForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = WatchlistItem
@@ -119,7 +109,6 @@ class WatchlistForm(BootstrapFormMixin, forms.ModelForm):
         widgets = {
             "target_price": forms.NumberInput(attrs={"step": "0.001", "min": str(PRICE_MIN), "max": str(PRICE_MAX)}),
         }
-
 
 
 SORT_CHOICES = [
@@ -172,7 +161,6 @@ class ProductFilterForm(BootstrapFormMixin, forms.Form):
         if low is not None and high is not None and low > high:
             self.add_error("max_price", "Max price must be greater than or equal to min price.")
         return cleaned
-
 
 
 class SignUpForm(BootstrapFormMixin, UserCreationForm):

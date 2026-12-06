@@ -1,5 +1,3 @@
-
-
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -39,8 +37,6 @@ PRICE_MAX = Decimal("99999.999")
 
 
 class Product(models.Model):
-    """A RAM kit / module."""
-
     brand = models.CharField(max_length=50)
     model = models.CharField(
         "model / product line",
@@ -57,7 +53,7 @@ class Product(models.Model):
     cas_latency = models.PositiveSmallIntegerField("CAS latency (CL)", help_text="e.g. 30 for CL30.")
     voltage = models.DecimalField("voltage (V)", max_digits=3, decimal_places=2, help_text="e.g. 1.35")
 
-  
+
     price = models.DecimalField(
         "best current price",
         max_digits=8,
@@ -66,7 +62,7 @@ class Product(models.Model):
     )
     best_retailer = models.CharField("best price at", max_length=30, choices=RETAILER_CHOICES)
     price_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -74,7 +70,6 @@ class Product(models.Model):
         db_table = "products"
         ordering = ["brand", "model"]
         constraints = [
-            
             models.UniqueConstraint(
                 fields=["brand", "model", "ddr_generation", "capacity_gb", "modules", "speed_mhz", "cas_latency"],
                 name="product_variant_unique",
@@ -85,7 +80,6 @@ class Product(models.Model):
             ),
         ]
         indexes = [
-            
             models.Index(fields=["ddr_generation", "capacity_gb", "price"], name="prod_ddr_cap_price_idx"),
         ]
 
@@ -95,9 +89,8 @@ class Product(models.Model):
     def get_absolute_url(self):
         return reverse("tracker:product_detail", kwargs={"pk": str(self.pk)})
 
-    # --- validation ------------------------------------------------------------
+
     def clean(self):
-        
         super().clean()
         gen = self.ddr_generation
         if gen not in SPEED_RANGE:
@@ -120,10 +113,9 @@ class Product(models.Model):
         if errors:
             raise ValidationError(errors)
 
-   
+
     @property
     def capacity_display(self):
-        """'32 GB (2 x 16 GB)' or '16 GB' for a single stick."""
         if self.modules and self.modules > 1:
             return f"{self.capacity_gb} GB ({self.modules} × {self.capacity_gb // self.modules} GB)"
         return f"{self.capacity_gb} GB"
@@ -134,7 +126,6 @@ class Product(models.Model):
 
     @property
     def latency_ns(self):
-        
         if not self.speed_mhz:
             return None
         return (Decimal(self.cas_latency) * 2000 / Decimal(self.speed_mhz)).quantize(
@@ -147,9 +138,8 @@ class Product(models.Model):
             return None
         return (self.price / Decimal(self.capacity_gb)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
 
-    # --- price synchronisation -------------------------------------------------
+
     def latest_prices_by_retailer(self):
-        
         latest = []
         for retailer in RETAILER_NAMES:
             record = self.price_records.filter(retailer=retailer).order_by("-recorded_at").first()
@@ -159,7 +149,6 @@ class Product(models.Model):
         return latest
 
     def refresh_price_from_history(self):
-       
         latest = self.latest_prices_by_retailer()
         if not latest:
             return False
@@ -173,9 +162,6 @@ class Product(models.Model):
 
 
 class PriceRecord(models.Model):
-    
-
-    # db_index=False: the compound index below already starts with "product".
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="price_records", db_index=False)
     retailer = models.CharField(max_length=30, choices=RETAILER_CHOICES)
     price = models.DecimalField(max_digits=8, decimal_places=3, validators=[MinValueValidator(PRICE_MIN)])
@@ -186,9 +172,8 @@ class PriceRecord(models.Model):
         db_table = "price_records"
         ordering = ["-recorded_at"]
         indexes = [
-            # Price history of one product, newest first (equality + sort).
             models.Index(fields=["product", "-recorded_at"], name="price_product_time_idx"),
-            # Time-window scans (e.g. "everything in the last 90 days").
+
             models.Index(fields=["recorded_at"], name="price_time_idx"),
         ]
 
@@ -200,7 +185,7 @@ class PriceRecord(models.Model):
         if self.recorded_at and self.recorded_at > timezone.now() + timedelta(minutes=5):
             raise ValidationError({"recorded_at": "A price can not be recorded in the future."})
 
-   
+
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         self.product.refresh_price_from_history()
@@ -213,9 +198,6 @@ class PriceRecord(models.Model):
 
 
 class WatchlistItem(models.Model):
-   
-
-    # db_index=False: the unique (user, product) index below already starts with "user".
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="watchlist_items", db_index=False
     )
@@ -233,8 +215,6 @@ class WatchlistItem(models.Model):
         db_table = "watchlist"
         ordering = ["-created_at"]
         constraints = [
-            # One entry per user per product; its index also serves
-            # "show me this user's watchlist" (prefix = user).
             models.UniqueConstraint(
                 fields=["user", "product"],
                 name="watchlist_user_product_uniq",

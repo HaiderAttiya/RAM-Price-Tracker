@@ -1,4 +1,3 @@
-
 import re
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -46,9 +45,6 @@ def page_not_found(request, exception=None):
     return render(request, "404.html", status=404)
 
 
-# ---------------------------------------------------------------------------
-# Home
-# ---------------------------------------------------------------------------
 class HomeView(TemplateView):
     template_name = "tracker/home.html"
 
@@ -63,9 +59,6 @@ class HomeView(TemplateView):
         return ctx
 
 
-# ---------------------------------------------------------------------------
-# Products: list / search / filter
-# ---------------------------------------------------------------------------
 class ProductListView(ListView):
     template_name = "tracker/product_list.html"
     context_object_name = "products"
@@ -73,7 +66,7 @@ class ProductListView(ListView):
 
     def get_queryset(self):
         self.filter_form = ProductFilterForm(self.request.GET)
-        self.filter_form.is_valid()  # populates cleaned_data; invalid fields are simply left out
+        self.filter_form.is_valid()
         data = self.filter_form.cleaned_data
         qs = Product.objects.all()
 
@@ -118,9 +111,6 @@ class ProductListView(ListView):
         return ctx
 
 
-# ---------------------------------------------------------------------------
-# Products: detail
-# ---------------------------------------------------------------------------
 class ProductDetailView(DetailView):
     model = Product
     template_name = "tracker/product_detail.html"
@@ -131,7 +121,7 @@ class ProductDetailView(DetailView):
         product = self.object
         request = self.request
 
-        
+
         range_key = request.GET.get("range", "90")
         if range_key not in CHART_RANGES:
             range_key = "90"
@@ -143,12 +133,12 @@ class ProductDetailView(DetailView):
         ctx["range_key"] = range_key
         ctx["range_options"] = [("30", "30 days"), ("90", "90 days"), ("180", "180 days"), ("all", "All")]
 
-        # --- full history table, paginated (newest first; uses price_product_time_idx) ---
+
         paginator = Paginator(product.price_records.order_by("-recorded_at"), 12)
         ctx["history_page"] = paginator.get_page(request.GET.get("history"))
         ctx["record_total"] = paginator.count
 
-        # --- other data ---
+
         ctx["deal"] = get_deal_info(product)
         ctx["retailer_prices"] = product.latest_prices_by_retailer()
         if request.user.is_authenticated:
@@ -161,11 +151,7 @@ class ProductDetailView(DetailView):
         return ctx
 
 
-# ---------------------------------------------------------------------------
-# Products: create / edit / delete
-# ---------------------------------------------------------------------------
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-
     def test_func(self):
         return self.request.user.is_staff
 class ProductCreateView(AdminRequiredMixin, CreateView):
@@ -175,7 +161,7 @@ class ProductCreateView(AdminRequiredMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        # Every product starts with one price record so history and price agree.
+
         PriceRecord.objects.create(
             product=self.object,
             retailer=self.object.best_retailer,
@@ -223,9 +209,6 @@ class ProductDeleteView(AdminRequiredMixin, DeleteView):
         return super().form_valid(form)
 
 
-# ---------------------------------------------------------------------------
-# Price records
-# ---------------------------------------------------------------------------
 class PriceRecordCreateView(AdminRequiredMixin, CreateView):
     model = PriceRecord
     form_class = PriceRecordForm
@@ -291,11 +274,7 @@ class PriceRecordDeleteView(AdminRequiredMixin, DeleteView):
         return super().form_valid(form)
 
 
-# ---------------------------------------------------------------------------
-# Comparison
-# ---------------------------------------------------------------------------
 def compare(request):
-    
     ids = []
     for raw in request.GET.getlist("ids"):
         if OBJECT_ID_RE.match(raw) and raw not in ids:
@@ -309,7 +288,7 @@ def compare(request):
         ids = ids[:MAX_COMPARE]
 
     found = {str(p.pk): p for p in Product.objects.filter(pk__in=ids)}
-    products = [found[i] for i in ids if i in found]  
+    products = [found[i] for i in ids if i in found]
     if len(products) < 2:
         messages.error(request, "Some of the selected products no longer exist.")
         return redirect("tracker:product_list")
@@ -325,9 +304,6 @@ def compare(request):
     return render(request, "tracker/compare.html", {"products": products, "best": best_value_flags(products)})
 
 
-# ---------------------------------------------------------------------------
-# Deals
-# ---------------------------------------------------------------------------
 class DealsView(TemplateView):
     template_name = "tracker/deals.html"
 
@@ -337,9 +313,6 @@ class DealsView(TemplateView):
         return ctx
 
 
-# ---------------------------------------------------------------------------
-# Watchlist
-# ---------------------------------------------------------------------------
 class WatchlistView(LoginRequiredMixin, TemplateView):
     template_name = "tracker/watchlist.html"
 
@@ -357,7 +330,7 @@ class WatchlistView(LoginRequiredMixin, TemplateView):
             item.product = product
             gap = product.price - item.target_price
             rows.append({"item": item, "product": product, "deal": infos[product.pk], "gap": gap})
-        # Items whose target is reached first, then the closest to their target.
+
         rows.sort(key=lambda r: (r["gap"] > 0, r["gap"]))
         ctx["rows"] = rows
         ctx["reached_count"] = sum(1 for r in rows if r["gap"] <= 0)
@@ -386,7 +359,6 @@ def watchlist_add(request, product_pk):
 
 
 class OwnWatchlistItemMixin(LoginRequiredMixin):
-
     model = WatchlistItem
 
     def get_queryset(self):
@@ -417,9 +389,6 @@ class WatchlistDeleteView(OwnWatchlistItemMixin, DeleteView):
         return super().form_valid(form)
 
 
-# ---------------------------------------------------------------------------
-# Accounts
-# ---------------------------------------------------------------------------
 class SignUpView(CreateView):
     form_class = SignUpForm
     template_name = "registration/signup.html"

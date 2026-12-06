@@ -3,9 +3,9 @@ demo.dropDatabase();
 
 function heading(text) { print("\n=== " + text + " ==="); }
 
-// ---------------------------------------------------------------------------
+
 heading("0. Create the collections (with a $jsonSchema validator on products)");
-// ---------------------------------------------------------------------------
+
 demo.createCollection("products", {
   validator: { $jsonSchema: {
     bsonType: "object",
@@ -27,10 +27,10 @@ demo.createCollection("price_records");
 demo.createCollection("watchlist");
 print("Collections: " + demo.getCollectionNames().join(", "));
 
-// ---------------------------------------------------------------------------
+
 heading("1. CREATE");
-// ---------------------------------------------------------------------------
-// 1a. insertOne  (data types: String, Int32, Decimal128, Date)
+
+
 const kit = demo.products.insertOne({
   brand: "Corsair", model: "Vengeance DDR5", ddr_generation: "DDR5",
   capacity_gb: NumberInt(32), modules: NumberInt(2), speed_mhz: NumberInt(6000), cas_latency: NumberInt(30),
@@ -39,7 +39,7 @@ const kit = demo.products.insertOne({
 });
 print("insertOne -> _id " + kit.insertedId);
 
-// 1b. insertMany
+
 const many = demo.products.insertMany([
   { brand: "G.Skill", model: "Trident Z5 RGB", ddr_generation: "DDR5", capacity_gb: NumberInt(32), modules: NumberInt(2),
     speed_mhz: NumberInt(6000), cas_latency: NumberInt(30), voltage: NumberDecimal("1.40"), price: NumberDecimal("199.99"), best_retailer: "Computia" },
@@ -52,7 +52,7 @@ const many = demo.products.insertMany([
 ]);
 print("insertMany -> " + Object.keys(many.insertedIds).length + " documents");
 
-// 1c. Related documents use REFERENCING: each price record stores the product's _id.
+
 const productId = kit.insertedId;
 const now = new Date();
 const daysAgo = (n) => new Date(now.getTime() - n * 86400000);
@@ -71,9 +71,9 @@ try {
     cas_latency: NumberInt(16), voltage: NumberDecimal("1.35"), price: "cheap" });
 } catch (e) { print("Validator rejected the bad document (code " + e.code + "): " + e.message); }
 
-// ---------------------------------------------------------------------------
+
 heading("2. READ");
-// ---------------------------------------------------------------------------
+
 print("-- 2a. equality match");
 printjson(demo.products.find({ ddr_generation: "DDR5" }, { _id: 0, brand: 1, model: 1, price: 1 }).toArray());
 
@@ -102,9 +102,9 @@ printjson(demo.price_records.aggregate([
   { $sort: { avg_price: 1 } }
 ]).toArray());
 
-// ---------------------------------------------------------------------------
+
 heading("3. UPDATE");
-// ---------------------------------------------------------------------------
+
 print("-- 3a. update ONE document ($set)");
 let r = demo.products.updateOne({ brand: "Kingston", model: "Fury Beast" }, { $set: { price: NumberDecimal("54.99"), best_retailer: "Computia" } });
 print("matched " + r.matchedCount + ", modified " + r.modifiedCount);
@@ -132,9 +132,9 @@ r = demo.products.replaceOne({ brand: "Lexar", model: "Ares RGB" },
 print("matched " + r.matchedCount + ", modified " + r.modifiedCount);
 printjson(demo.products.findOne({ brand: "Lexar" }, { _id: 0 }));
 
-// ---------------------------------------------------------------------------
+
 heading("4. DELETE");
-// ---------------------------------------------------------------------------
+
 print("-- 4a. delete ONE document");
 let d = demo.products.deleteOne({ brand: "Lexar" });
 print("deleted " + d.deletedCount);
@@ -144,7 +144,7 @@ d = demo.price_records.deleteMany({ recorded_at: { $lt: daysAgo(25) } });
 print("deleted " + d.deletedCount + ", remaining price_records: " + demo.price_records.countDocuments());
 
 print("-- 4c. cascade by hand: removing a product also removes the documents that reference it");
-// (Django does this automatically with on_delete=CASCADE; in plain MongoDB you do it yourself.)
+
 d = demo.price_records.deleteMany({ product_id: productId });
 const w = demo.watchlist.deleteMany({ product_id: productId });
 const p = demo.products.deleteOne({ _id: productId });

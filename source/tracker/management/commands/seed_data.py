@@ -41,7 +41,7 @@ class Command(BaseCommand):
         products = self.create_products()
         record_count = self.create_price_history(products, rng, now)
         for product in products:
-            product.refresh_price_from_history()  # price column == best price in history
+            product.refresh_price_from_history()
         users = self.create_users(options)
         watch_count = self.create_watchlist(users["demo"], products)
 
@@ -62,9 +62,9 @@ class Command(BaseCommand):
             for brand, model, gen, cap, mods, speed, cl, volts, price in CATALOGUE
         ]
         for obj in objs:
-            obj.full_clean()  # make sure the sample data obeys the same rules as user input
+            obj.full_clean()
         Product.objects.bulk_create(objs)
-        # bulk_create gives every object its _id on MongoDB; reload in catalogue order.
+
         by_key = {(p.brand, p.model, p.capacity_gb, p.speed_mhz, p.cas_latency, p.ddr_generation): p for p in Product.objects.all()}
         return [by_key[(b, m, c, s, cl, g)] for b, m, g, c, _mods, s, cl, _v, _p in CATALOGUE]
 
@@ -74,7 +74,7 @@ class Command(BaseCommand):
         for _ in range(HISTORY_DAYS + 1):
             level = min(1.25, max(0.80, level * (1 + rng.gauss(drift, 0.007))))
             series.append(level)
-        return [value / series[-1] for value in series]  # index 0 = oldest, last = today
+        return [value / series[-1] for value in series]
 
     def create_price_history(self, products, rng, now):
         key_to_index = {(c[0], c[1], c[3], c[5]): i for i, c in enumerate(CATALOGUE)}
@@ -89,7 +89,7 @@ class Command(BaseCommand):
                 rng.randint(2, len(other_retailers))
             )
 
-            
+
             retailer_prices = {
                 retailer: rng.uniform(0.94, 1.06)
                 for retailer in retailers
@@ -109,7 +109,7 @@ class Command(BaseCommand):
                 for position, age in enumerate(ages):
                     day_index = HISTORY_DAYS - int(age)
                     price = typical * trend[day_index] * offset * rng.uniform(0.995, 1.005)
-                    if retailer == promo_retailer and position == 0:  # the newest record is the price drop
+                    if retailer == promo_retailer and position == 0:
                         price *= 1 - promo_by_index[index]
                     records.append(PriceRecord(
                         product=product, retailer=retailer, price=to_price(price),

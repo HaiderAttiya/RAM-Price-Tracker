@@ -7,7 +7,6 @@
   var g = chart.geometry;
   var NS = "http://www.w3.org/2000/svg";
 
-  // every distinct recording time, ascending
   var times = [];
   chart.series.forEach(function (s) {
     s.points.forEach(function (p) { if (times.indexOf(p[0]) === -1) times.push(p[0]); });

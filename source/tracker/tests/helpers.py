@@ -31,7 +31,6 @@ def make_user(username="alice", password="pw-Test-12345", **kwargs):
 
 
 def product_with_history(prices_by_age, retailer="Amazon", **overrides):
-    
     product = make_product(**overrides)
     for price, age in sorted(prices_by_age, key=lambda pair: -pair[1]):
         add_record(product, price, retailer=retailer, days_ago=age)
